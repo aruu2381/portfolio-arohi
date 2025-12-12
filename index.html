@@ -1,0 +1,776 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Arohi Mehta | Future Entrepreneur</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Space+Grotesk:wght@300;500;700&display=swap" rel="stylesheet">
+    
+    <!-- Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <!-- GSAP for Animations -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    
+    <!-- Markdown Parser -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            dark: '#050505',
+                            purple: '#a855f7', // Purple 500
+                            pink: '#ec4899',   // Pink 500
+                            glow: '#d946ef'    // Fuschia 500
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Outfit', 'sans-serif'],
+                        mono: ['Space Grotesk', 'monospace'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #050505;
+            color: #ffffff;
+            overflow-x: hidden;
+            cursor: none; /* Hiding default cursor for custom one */
+        }
+
+        /* Canvas Background */
+        #bg-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #050505; }
+        ::-webkit-scrollbar-thumb { background: linear-gradient(to bottom, #a855f7, #ec4899); border-radius: 10px; }
+
+        /* Glassmorphism */
+        .glass-card {
+            background: rgba(20, 20, 20, 0.6);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(168, 85, 247, 0.15);
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
+        }
+        
+        .glass-card:hover {
+            border-color: rgba(236, 72, 153, 0.4);
+            box-shadow: 0 0 20px rgba(168, 85, 247, 0.2);
+        }
+
+        /* Text Gradients */
+        .text-gradient {
+            background: linear-gradient(to right, #a855f7, #ec4899, #fff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-size: 200% auto;
+            animation: gradientMove 5s linear infinite;
+        }
+
+        @keyframes gradientMove {
+            0% { background-position: 0% 50%; }
+            100% { background-position: 200% 50%; }
+        }
+
+        /* Custom Cursor */
+        .cursor-dot, .cursor-outline {
+            position: fixed;
+            top: 0;
+            left: 0;
+            transform: translate(-50%, -50%);
+            border-radius: 50%;
+            z-index: 9999;
+            pointer-events: none;
+        }
+        .cursor-dot { width: 8px; height: 8px; background: #ec4899; }
+        .cursor-outline { width: 40px; height: 40px; border: 1px solid rgba(168, 85, 247, 0.5); transition: width 0.2s, height 0.2s, background-color 0.2s; }
+
+        /* Typing Animation Cursor */
+        .typing-cursor {
+            display: inline-block;
+            width: 3px;
+            background-color: #ec4899;
+            animation: blink 1s infinite;
+        }
+        @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
+
+        /* AI Modal */
+        .ai-modal { opacity: 0; pointer-events: none; transform: scale(0.95); transition: all 0.3s ease; }
+        .ai-modal.open { opacity: 1; pointer-events: all; transform: scale(1); }
+    </style>
+</head>
+<body class="selection:bg-brand-purple selection:text-white">
+
+    <!-- Background -->
+    <canvas id="bg-canvas"></canvas>
+
+    <!-- Custom Cursor -->
+    <div class="cursor-dot hidden md:block"></div>
+    <div class="cursor-outline hidden md:block"></div>
+
+    <!-- Navigation -->
+    <nav class="fixed top-0 w-full z-50 transition-all duration-300 bg-brand-dark/80 backdrop-blur-md border-b border-white/5">
+        <div class="max-w-7xl mx-auto px-6 py-4 flex justify-between items-center">
+            <a href="#" class="text-2xl font-bold font-mono tracking-tighter hover:text-brand-pink transition-colors">
+                AROHI<span class="text-brand-purple">.MEHTA</span>
+            </a>
+            
+            <div class="hidden md:flex space-x-8">
+                <a href="#about" class="text-sm font-medium hover:text-brand-pink transition-colors">About</a>
+                <a href="#skills" class="text-sm font-medium hover:text-brand-pink transition-colors">Skills</a>
+                <a href="#ideas" class="text-sm font-medium hover:text-brand-pink transition-colors text-brand-purple">Startup Ideas</a>
+                <a href="#contact" class="text-sm font-medium hover:text-brand-pink transition-colors">Contact</a>
+            </div>
+
+            <button onclick="toggleAIModal()" class="hidden md:flex items-center gap-2 px-4 py-2 rounded-full bg-white/5 border border-white/10 hover:border-brand-purple hover:bg-brand-purple/10 transition-all group">
+                <span class="text-xs font-bold text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-pink-400">Ask AI Arohi</span>
+                <i data-lucide="sparkles" class="w-4 h-4 text-brand-pink group-hover:rotate-12 transition-transform"></i>
+            </button>
+
+            <!-- Mobile Menu Icon -->
+            <button class="md:hidden text-white"><i data-lucide="menu" class="w-6 h-6"></i></button>
+        </div>
+    </nav>
+
+    <!-- 1. Hero Section -->
+    <section class="min-h-screen flex flex-col justify-center items-center relative px-6 text-center pt-20">
+        <div class="absolute inset-0 bg-[radial-gradient(circle_at_center,_var(--tw-gradient-stops))] from-brand-purple/20 via-transparent to-transparent opacity-50 blur-3xl z-0"></div>
+        
+        <div class="z-10 max-w-4xl">
+            <div class="inline-block px-3 py-1 mb-6 rounded-full border border-brand-purple/30 bg-brand-purple/10 backdrop-blur-sm reveal-up">
+                <span class="text-xs uppercase tracking-[0.2em] text-brand-pink font-bold">Welcome to my Portfolio</span>
+            </div>
+            
+            <h1 class="text-5xl md:text-7xl lg:text-8xl font-bold mb-6 leading-tight reveal-up">
+                Hi, I'm <br>
+                <span class="text-gradient">Arohi Mehta</span>
+            </h1>
+
+            <div class="h-8 md:h-12 mb-8 reveal-up">
+                <span id="typewriter" class="text-xl md:text-3xl font-mono text-gray-300"></span><span class="typing-cursor h-6 md:h-10 ml-1">|</span>
+            </div>
+
+            <div class="flex flex-col sm:flex-row gap-4 justify-center items-center reveal-up">
+                <a href="#projects" class="px-8 py-3 rounded-full bg-gradient-to-r from-brand-purple to-brand-pink text-white font-bold hover:shadow-[0_0_20px_rgba(236,72,153,0.5)] transition-all transform hover:-translate-y-1">
+                    View My Work
+                </a>
+                <a href="#contact" class="px-8 py-3 rounded-full border border-white/20 hover:bg-white/5 transition-all font-medium">
+                    Contact Me
+                </a>
+            </div>
+        </div>
+
+        <div class="absolute bottom-10 animate-bounce">
+            <i data-lucide="mouse" class="w-6 h-6 text-gray-500"></i>
+        </div>
+    </section>
+
+    <!-- 2. About Me Section -->
+    <section id="about" class="py-24 px-6 relative">
+        <div class="max-w-6xl mx-auto">
+            <div class="grid md:grid-cols-2 gap-16 items-center">
+                <div class="reveal-left">
+                    <div class="relative">
+                        <div class="absolute -inset-4 bg-gradient-to-r from-brand-purple to-brand-pink rounded-2xl blur-lg opacity-30"></div>
+                        <div class="glass-card rounded-2xl p-10 relative">
+                            <i data-lucide="brain-circuit" class="w-16 h-16 text-brand-purple mb-6"></i>
+                            <h3 class="text-2xl font-bold mb-4">Tech + Business Mindset</h3>
+                            <p class="text-gray-400 leading-relaxed">
+                                "I believe in building ideas that solve real problems and scale big."
+                            </p>
+                            <div class="mt-6 flex gap-3">
+                                <span class="px-3 py-1 rounded-full bg-brand-purple/10 border border-brand-purple/30 text-xs text-brand-purple">Strategy</span>
+                                <span class="px-3 py-1 rounded-full bg-brand-pink/10 border border-brand-pink/30 text-xs text-brand-pink">Coding</span>
+                                <span class="px-3 py-1 rounded-full bg-blue-500/10 border border-blue-500/30 text-xs text-blue-400">Innovation</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="reveal-right">
+                    <h2 class="text-brand-pink font-bold tracking-widest uppercase mb-2 text-sm">About Me</h2>
+                    <h3 class="text-4xl font-bold mb-6">Building the Future, <br>One Idea at a Time.</h3>
+                    <p class="text-gray-400 mb-6 text-lg">
+                        I am a Computer Science Engineering Student with a fiery passion for entrepreneurship. I don't just write code; I envision products.
+                    </p>
+                    <p class="text-gray-400 mb-8">
+                        My goal is to bridge the gap between technical implementation and business strategy. Whether it's optimizing an algorithm or pitching a startup idea, I'm always ready for the challenge.
+                    </p>
+                    <div class="flex gap-4">
+                        <a href="#contact" class="flex items-center gap-2 text-brand-purple font-bold hover:text-brand-pink transition-colors group">
+                            Let's Connect <i data-lucide="arrow-right" class="w-4 h-4 group-hover:translate-x-1 transition-transform"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 3. Skills Section -->
+    <section id="skills" class="py-24 px-6 bg-white/5">
+        <div class="max-w-6xl mx-auto">
+            <div class="text-center mb-16 reveal-up">
+                <h2 class="text-3xl md:text-5xl font-bold mb-4">My Arsenal ⚔️</h2>
+                <p class="text-gray-400">A mix of technical prowess and entrepreneurial grit.</p>
+            </div>
+
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-6">
+                <!-- Tech Skills -->
+                <div class="glass-card p-6 rounded-xl text-center hover:-translate-y-2 transition-transform duration-300 reveal-up">
+                    <div class="w-12 h-12 mx-auto bg-orange-500/20 rounded-full flex items-center justify-center mb-4"><i data-lucide="code" class="text-orange-500"></i></div>
+                    <h4 class="font-bold">HTML & CSS</h4>
+                </div>
+                <div class="glass-card p-6 rounded-xl text-center hover:-translate-y-2 transition-transform duration-300 reveal-up" style="transition-delay: 100ms">
+                    <div class="w-12 h-12 mx-auto bg-yellow-500/20 rounded-full flex items-center justify-center mb-4"><i data-lucide="file-code" class="text-yellow-500"></i></div>
+                    <h4 class="font-bold">JavaScript</h4>
+                </div>
+                <div class="glass-card p-6 rounded-xl text-center hover:-translate-y-2 transition-transform duration-300 reveal-up" style="transition-delay: 200ms">
+                    <div class="w-12 h-12 mx-auto bg-red-500/20 rounded-full flex items-center justify-center mb-4"><i data-lucide="coffee" class="text-red-500"></i></div>
+                    <h4 class="font-bold">Java</h4>
+                </div>
+                <div class="glass-card p-6 rounded-xl text-center hover:-translate-y-2 transition-transform duration-300 reveal-up" style="transition-delay: 300ms">
+                    <div class="w-12 h-12 mx-auto bg-green-500/20 rounded-full flex items-center justify-center mb-4"><i data-lucide="brain" class="text-green-500"></i></div>
+                    <h4 class="font-bold">DSA Basics</h4>
+                </div>
+                
+                <!-- Business Skills -->
+                <div class="glass-card p-6 rounded-xl text-center hover:-translate-y-2 transition-transform duration-300 reveal-up">
+                    <div class="w-12 h-12 mx-auto bg-purple-500/20 rounded-full flex items-center justify-center mb-4"><i data-lucide="rocket" class="text-purple-500"></i></div>
+                    <h4 class="font-bold">Startup Strategy</h4>
+                </div>
+                <div class="glass-card p-6 rounded-xl text-center hover:-translate-y-2 transition-transform duration-300 reveal-up" style="transition-delay: 100ms">
+                    <div class="w-12 h-12 mx-auto bg-pink-500/20 rounded-full flex items-center justify-center mb-4"><i data-lucide="pen-tool" class="text-pink-500"></i></div>
+                    <h4 class="font-bold">Creative Design</h4>
+                </div>
+                <div class="glass-card p-6 rounded-xl text-center hover:-translate-y-2 transition-transform duration-300 reveal-up" style="transition-delay: 200ms">
+                    <div class="w-12 h-12 mx-auto bg-blue-500/20 rounded-full flex items-center justify-center mb-4"><i data-lucide="presentation" class="text-blue-500"></i></div>
+                    <h4 class="font-bold">Pitching</h4>
+                </div>
+                <div class="glass-card p-6 rounded-xl text-center hover:-translate-y-2 transition-transform duration-300 reveal-up" style="transition-delay: 300ms">
+                    <div class="w-12 h-12 mx-auto bg-indigo-500/20 rounded-full flex items-center justify-center mb-4"><i data-lucide="users" class="text-indigo-500"></i></div>
+                    <h4 class="font-bold">Leadership</h4>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 4. Projects Section -->
+    <section id="projects" class="py-24 px-6">
+        <div class="max-w-6xl mx-auto">
+            <div class="flex justify-between items-end mb-12 reveal-up">
+                <div>
+                    <h2 class="text-brand-pink font-bold tracking-widest uppercase mb-2 text-sm">My Works</h2>
+                    <h3 class="text-4xl font-bold">Projects</h3>
+                </div>
+                <a href="https://github.com" target="_blank" class="hidden md:flex items-center gap-2 text-gray-400 hover:text-white transition-colors">
+                    View GitHub <i data-lucide="external-link" class="w-4 h-4"></i>
+                </a>
+            </div>
+
+            <div class="grid md:grid-cols-3 gap-8">
+                <!-- Project 1 -->
+                <div class="group glass-card rounded-xl overflow-hidden reveal-up">
+                    <div class="h-48 bg-gray-800 relative overflow-hidden">
+                        <div class="absolute inset-0 bg-gradient-to-tr from-brand-purple to-black opacity-60 group-hover:opacity-40 transition-opacity"></div>
+                        <div class="absolute bottom-4 left-4">
+                             <i data-lucide="layout-template" class="w-8 h-8 text-white"></i>
+                        </div>
+                    </div>
+                    <div class="p-6">
+                        <h4 class="text-xl font-bold mb-2 group-hover:text-brand-pink transition-colors">Animated Portfolio</h4>
+                        <p class="text-gray-400 text-sm mb-4">A high-performance personal website with particle animations and glassmorphism.</p>
+                        <div class="flex gap-2 mb-4">
+                            <span class="text-xs border border-white/20 px-2 py-1 rounded">HTML/CSS</span>
+                            <span class="text-xs border border-white/20 px-2 py-1 rounded">GSAP</span>
+                        </div>
+                        <a href="#" class="text-sm font-bold text-brand-purple hover:underline">View Live</a>
+                    </div>
+                </div>
+
+                <!-- Project 2 -->
+                <div class="group glass-card rounded-xl overflow-hidden reveal-up" style="transition-delay: 100ms">
+                    <div class="h-48 bg-gray-800 relative overflow-hidden">
+                        <div class="absolute inset-0 bg-gradient-to-tr from-brand-pink to-black opacity-60 group-hover:opacity-40 transition-opacity"></div>
+                        <div class="absolute bottom-4 left-4">
+                             <i data-lucide="presentation" class="w-8 h-8 text-white"></i>
+                        </div>
+                    </div>
+                    <div class="p-6">
+                        <h4 class="text-xl font-bold mb-2 group-hover:text-brand-pink transition-colors">Startup Pitch Deck</h4>
+                        <p class="text-gray-400 text-sm mb-4">Designed a compelling deck for an early-stage startup idea focusing on market fit.</p>
+                        <div class="flex gap-2 mb-4">
+                            <span class="text-xs border border-white/20 px-2 py-1 rounded">Canva</span>
+                            <span class="text-xs border border-white/20 px-2 py-1 rounded">Strategy</span>
+                        </div>
+                        <a href="#" class="text-sm font-bold text-brand-purple hover:underline">View PDF</a>
+                    </div>
+                </div>
+
+                <!-- Project 3 -->
+                <div class="group glass-card rounded-xl overflow-hidden reveal-up" style="transition-delay: 200ms">
+                    <div class="h-48 bg-gray-800 relative overflow-hidden">
+                        <div class="absolute inset-0 bg-gradient-to-tr from-blue-600 to-black opacity-60 group-hover:opacity-40 transition-opacity"></div>
+                        <div class="absolute bottom-4 left-4">
+                             <i data-lucide="palette" class="w-8 h-8 text-white"></i>
+                        </div>
+                    </div>
+                    <div class="p-6">
+                        <h4 class="text-xl font-bold mb-2 group-hover:text-brand-pink transition-colors">UI Design Practice</h4>
+                        <p class="text-gray-400 text-sm mb-4">Modern dashboard designs focusing on user experience and accessibility.</p>
+                        <div class="flex gap-2 mb-4">
+                            <span class="text-xs border border-white/20 px-2 py-1 rounded">Figma</span>
+                            <span class="text-xs border border-white/20 px-2 py-1 rounded">UI/UX</span>
+                        </div>
+                        <a href="#" class="text-sm font-bold text-brand-purple hover:underline">View Designs</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 5. Startup Ideas Section (UNIQUE) -->
+    <section id="ideas" class="py-24 px-6 relative overflow-hidden">
+        <!-- Background Glow -->
+        <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-brand-purple/10 rounded-full blur-[100px] pointer-events-none"></div>
+
+        <div class="max-w-7xl mx-auto relative z-10">
+            <div class="text-center mb-16 reveal-up">
+                <span class="px-4 py-2 rounded-full border border-brand-pink/50 text-brand-pink bg-brand-pink/10 text-sm font-bold uppercase tracking-widest animate-pulse">Visionary</span>
+                <h2 class="text-4xl md:text-6xl font-bold mt-6">My Startup Ideas 💡</h2>
+                <p class="text-gray-400 mt-4 max-w-2xl mx-auto">These aren't just thoughts; they are blueprints for the future. Exploring industries from events to agriculture.</p>
+            </div>
+
+            <div class="grid md:grid-cols-2 gap-6">
+                <!-- Idea 1: Eventto -->
+                <div class="glass-card p-8 rounded-2xl border-l-4 border-l-brand-purple hover:bg-white/5 transition-colors reveal-left group">
+                    <div class="flex items-start justify-between mb-4">
+                        <div class="p-3 bg-brand-purple/20 rounded-lg"><i data-lucide="ticket" class="text-brand-purple w-8 h-8"></i></div>
+                        <span class="text-xs font-mono text-gray-500">01</span>
+                    </div>
+                    <h3 class="text-2xl font-bold mb-2 group-hover:text-brand-purple transition-colors">Eventto</h3>
+                    <p class="text-gray-400 mb-4">A seamless event management platform simplifying ticketing, scheduling, and analytics for organizers.</p>
+                </div>
+
+                <!-- Idea 2: EV Infrastructure -->
+                <div class="glass-card p-8 rounded-2xl border-l-4 border-l-green-500 hover:bg-white/5 transition-colors reveal-right group">
+                    <div class="flex items-start justify-between mb-4">
+                        <div class="p-3 bg-green-500/20 rounded-lg"><i data-lucide="zap" class="text-green-500 w-8 h-8"></i></div>
+                        <span class="text-xs font-mono text-gray-500">02</span>
+                    </div>
+                    <h3 class="text-2xl font-bold mb-2 group-hover:text-green-500 transition-colors">EV Charging Infra</h3>
+                    <p class="text-gray-400 mb-4">Building a robust network of charging stations to support the electric vehicle revolution in Tier 2 cities.</p>
+                </div>
+
+                <!-- Idea 3: Rental Gadgets -->
+                <div class="glass-card p-8 rounded-2xl border-l-4 border-l-blue-500 hover:bg-white/5 transition-colors reveal-left group">
+                    <div class="flex items-start justify-between mb-4">
+                        <div class="p-3 bg-blue-500/20 rounded-lg"><i data-lucide="smartphone-nfc" class="text-blue-500 w-8 h-8"></i></div>
+                        <span class="text-xs font-mono text-gray-500">03</span>
+                    </div>
+                    <h3 class="text-2xl font-bold mb-2 group-hover:text-blue-500 transition-colors">Gadget Rentals</h3>
+                    <p class="text-gray-400 mb-4">A platform making expensive tech accessible through affordable, short-term rentals for students and pros.</p>
+                </div>
+
+                <!-- Idea 4: Agri/Cold Storage -->
+                <div class="glass-card p-8 rounded-2xl border-l-4 border-l-yellow-500 hover:bg-white/5 transition-colors reveal-right group">
+                    <div class="flex items-start justify-between mb-4">
+                        <div class="p-3 bg-yellow-500/20 rounded-lg"><i data-lucide="snowflake" class="text-yellow-500 w-8 h-8"></i></div>
+                        <span class="text-xs font-mono text-gray-500">04</span>
+                    </div>
+                    <h3 class="text-2xl font-bold mb-2 group-hover:text-yellow-500 transition-colors">AgriFlow Storage</h3>
+                    <p class="text-gray-400 mb-4">Solving the food wastage problem with smart, energy-efficient cold storage solutions for farmers.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 6. Interests Section -->
+    <section class="py-16 bg-brand-purple/5 border-y border-white/5">
+        <div class="max-w-7xl mx-auto px-6 text-center">
+            <h3 class="text-2xl font-bold mb-8">What Fuels Me 🔥</h3>
+            <div class="flex flex-wrap justify-center gap-4">
+                <span class="px-6 py-2 rounded-full border border-white/10 bg-white/5 hover:bg-white/10 transition-colors cursor-default">Entrepreneurship</span>
+                <span class="px-6 py-2 rounded-full border border-white/10 bg-white/5 hover:bg-white/10 transition-colors cursor-default">Content Creation</span>
+                <span class="px-6 py-2 rounded-full border border-white/10 bg-white/5 hover:bg-white/10 transition-colors cursor-default">Learning Tech</span>
+                <span class="px-6 py-2 rounded-full border border-white/10 bg-white/5 hover:bg-white/10 transition-colors cursor-default">Creative Design</span>
+                <span class="px-6 py-2 rounded-full border border-white/10 bg-white/5 hover:bg-white/10 transition-colors cursor-default">Startup Models</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- 7. Contact Section -->
+    <section id="contact" class="py-24 px-6">
+        <div class="max-w-4xl mx-auto glass-card rounded-2xl p-8 md:p-12 border-brand-purple/30 reveal-up relative overflow-hidden">
+            <!-- Decorative circle -->
+            <div class="absolute -top-10 -right-10 w-40 h-40 bg-brand-pink/20 rounded-full blur-2xl"></div>
+
+            <div class="text-center mb-10 relative z-10">
+                <h2 class="text-3xl font-bold mb-4">Let's Build Something Great</h2>
+                <p class="text-gray-400">Whether you want to discuss a startup idea or hire me for a project.</p>
+            </div>
+
+            <div class="flex flex-col md:flex-row gap-8 mb-10 relative z-10">
+                <div class="flex-1 space-y-4">
+                    <div class="flex items-center gap-4 p-4 rounded-lg bg-white/5 border border-white/10">
+                        <div class="p-2 bg-brand-purple/20 rounded-full"><i data-lucide="mail" class="text-brand-purple"></i></div>
+                        <div>
+                            <p class="text-xs text-gray-500">Email Me</p>
+                            <p class="font-bold text-sm md:text-base">arohimehtasccin@gmail.com</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-4 p-4 rounded-lg bg-white/5 border border-white/10">
+                        <div class="p-2 bg-brand-pink/20 rounded-full"><i data-lucide="phone" class="text-brand-pink"></i></div>
+                        <div>
+                            <p class="text-xs text-gray-500">Call Me</p>
+                            <p class="font-bold text-sm md:text-base">9905034928</p>
+                        </div>
+                    </div>
+                </div>
+
+                <form onsubmit="event.preventDefault();" class="flex-1 space-y-4">
+                    <input type="text" placeholder="Your Name" class="w-full bg-black/50 border border-white/10 rounded-lg px-4 py-3 focus:border-brand-purple focus:outline-none transition-colors">
+                    
+                    <div class="relative">
+                        <textarea id="contact-message" rows="3" placeholder="Tell me about your idea..." class="w-full bg-black/50 border border-white/10 rounded-lg px-4 py-3 focus:border-brand-purple focus:outline-none transition-colors"></textarea>
+                        <!-- AI Refine Button -->
+                        <button type="button" onclick="refineMessage()" class="absolute bottom-2 right-2 text-[10px] bg-brand-purple/20 text-brand-purple px-2 py-1 rounded hover:bg-brand-purple/30 transition-colors flex items-center gap-1">
+                            <i data-lucide="sparkles" class="w-3 h-3"></i> Refine
+                        </button>
+                    </div>
+
+                    <button class="w-full py-3 rounded-lg bg-gradient-to-r from-brand-purple to-brand-pink font-bold text-white hover:opacity-90 transition-opacity shadow-lg shadow-brand-purple/25">
+                        Send Message
+                    </button>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="py-8 border-t border-white/5 bg-black text-center relative overflow-hidden">
+        <div class="absolute top-0 left-0 w-full h-[1px] bg-gradient-to-r from-transparent via-brand-purple to-transparent"></div>
+        <p class="text-gray-500 text-sm flex items-center justify-center gap-2">
+            &copy; 2025 Arohi Mehta. Made with <i data-lucide="heart" class="w-4 h-4 text-brand-pink fill-brand-pink animate-pulse"></i> & Code.
+        </p>
+    </footer>
+
+    <!-- AI Chat Modal -->
+    <div id="ai-modal" class="ai-modal fixed inset-0 z-[100] flex items-center justify-center px-4 bg-black/80 backdrop-blur-sm">
+        <div class="glass-card w-full max-w-lg rounded-2xl overflow-hidden shadow-2xl flex flex-col h-[600px] relative bg-[#0a0a0a]">
+            <div class="p-4 border-b border-white/10 flex justify-between items-center bg-brand-purple/10">
+                <div class="flex items-center gap-3">
+                    <div class="w-8 h-8 rounded-full bg-gradient-to-tr from-brand-purple to-brand-pink flex items-center justify-center">
+                        <i data-lucide="bot" class="w-5 h-5 text-white"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-white text-sm">AI Arohi</h3>
+                        <p class="text-[10px] text-brand-pink">Powered by Gemini</p>
+                    </div>
+                </div>
+                <button onclick="toggleAIModal()" class="text-gray-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+
+            <div id="chat-messages" class="flex-1 overflow-y-auto p-4 space-y-4 text-sm">
+                <div class="flex gap-3">
+                    <div class="w-8 h-8 rounded-full bg-brand-purple/20 flex items-center justify-center flex-shrink-0"><i data-lucide="bot" class="w-4 h-4 text-brand-purple"></i></div>
+                    <div class="bg-white/5 p-3 rounded-2xl rounded-tl-none text-gray-300 border border-white/5">
+                        Hi! I'm Arohi's AI Twin. Ask me about my Startup Ideas (Eventto, EV Infra), my coding skills, or my business vision!
+                    </div>
+                </div>
+            </div>
+
+            <div class="p-4 border-t border-white/10 bg-black/50">
+                <form onsubmit="handleChatSubmit(event)" class="relative">
+                    <input id="chat-input" type="text" placeholder="Ask me anything..." class="w-full bg-white/5 border border-white/10 rounded-full pl-4 pr-10 py-3 focus:outline-none focus:border-brand-purple text-white text-sm">
+                    <button type="submit" class="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 bg-brand-purple rounded-full text-white hover:bg-brand-pink transition-colors">
+                        <i data-lucide="send" class="w-4 h-4"></i>
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- 1. CONFIG & ICONS ---
+        lucide.createIcons();
+        const apiKey = ""; // API Key injected by environment
+
+        // --- 2. CUSTOM CURSOR ---
+        const cursorDot = document.querySelector('.cursor-dot');
+        const cursorOutline = document.querySelector('.cursor-outline');
+        
+        window.addEventListener('mousemove', (e) => {
+            const posX = e.clientX;
+            const posY = e.clientY;
+            
+            cursorDot.style.left = `${posX}px`;
+            cursorDot.style.top = `${posY}px`;
+            
+            cursorOutline.animate({
+                left: `${posX}px`,
+                top: `${posY}px`
+            }, { duration: 500, fill: "forwards" });
+        });
+
+        // Hover effect for cursor
+        document.querySelectorAll('a, button').forEach(el => {
+            el.addEventListener('mouseenter', () => {
+                cursorOutline.style.width = '60px';
+                cursorOutline.style.height = '60px';
+                cursorOutline.style.backgroundColor = 'rgba(168, 85, 247, 0.1)';
+            });
+            el.addEventListener('mouseleave', () => {
+                cursorOutline.style.width = '40px';
+                cursorOutline.style.height = '40px';
+                cursorOutline.style.backgroundColor = 'transparent';
+            });
+        });
+
+        // --- 3. TYPEWRITER EFFECT ---
+        const words = ["CS Engineering Student", "Startup Enthusiast", "Future Entrepreneur", "Tech Innovator"];
+        let i = 0;
+        let timer;
+
+        function typeWriter() {
+            const element = document.getElementById("typewriter");
+            const word = words[i];
+            let c = 0;
+            
+            // Typing
+            const typing = setInterval(() => {
+                element.textContent = word.substring(0, c + 1);
+                c++;
+                if (c === word.length) {
+                    clearInterval(typing);
+                    // Waiting before deleting
+                    setTimeout(() => {
+                        // Deleting
+                        const deleting = setInterval(() => {
+                            element.textContent = word.substring(0, c - 1);
+                            c--;
+                            if (c === 0) {
+                                clearInterval(deleting);
+                                i = (i + 1) % words.length;
+                                typeWriter();
+                            }
+                        }, 50);
+                    }, 2000);
+                }
+            }, 100);
+        }
+        typeWriter();
+
+        // --- 4. PARTICLE SYSTEM (Purple/Pink Theme) ---
+        const canvas = document.getElementById('bg-canvas');
+        const ctx = canvas.getContext('2d');
+        let width, height, particles = [];
+        const mouse = { x: null, y: null, radius: 150 };
+
+        window.addEventListener('mousemove', (e) => { mouse.x = e.x; mouse.y = e.y; });
+        function resize() { width = canvas.width = window.innerWidth; height = canvas.height = window.innerHeight; initParticles(); }
+        
+        class Particle {
+            constructor() {
+                this.x = Math.random() * width;
+                this.y = Math.random() * height;
+                this.vx = (Math.random() - 0.5) * 0.5;
+                this.vy = (Math.random() - 0.5) * 0.5;
+                this.size = Math.random() * 2 + 1;
+                // Randomly purple or pink
+                this.color = Math.random() > 0.5 ? '168, 85, 247' : '236, 72, 153';
+            }
+            update() {
+                this.x += this.vx; this.y += this.vy;
+                if (this.x < 0 || this.x > width) this.vx *= -1;
+                if (this.y < 0 || this.y > height) this.vy *= -1;
+                
+                let dx = mouse.x - this.x, dy = mouse.y - this.y;
+                let distance = Math.sqrt(dx*dx + dy*dy);
+                if (distance < mouse.radius) {
+                    const force = (mouse.radius - distance) / mouse.radius;
+                    this.x -= (dx/distance) * force * 2;
+                    this.y -= (dy/distance) * force * 2;
+                }
+            }
+            draw() {
+                ctx.beginPath(); ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(${this.color}, 0.5)`; ctx.fill();
+            }
+        }
+        function initParticles() { particles = []; for(let i=0; i<(width*height)/9000; i++) particles.push(new Particle()); }
+        function animate() {
+            requestAnimationFrame(animate); ctx.clearRect(0,0,width,height);
+            particles.forEach(p => { p.update(); p.draw(); });
+            connect();
+        }
+        function connect() {
+            for (let a=0; a<particles.length; a++) {
+                for (let b=a; b<particles.length; b++) {
+                    let dist = ((particles[a].x - particles[b].x)**2) + ((particles[a].y - particles[b].y)**2);
+                    if (dist < (width/7)*(height/7)) {
+                        ctx.strokeStyle = `rgba(168, 85, 247, ${1 - dist/20000})`;
+                        ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(particles[a].x, particles[a].y); ctx.lineTo(particles[b].x, particles[b].y); ctx.stroke();
+                    }
+                }
+            }
+        }
+        window.addEventListener('resize', resize); resize(); animate();
+
+        // --- 5. AI INTEGRATION (Gemini) ---
+        const RESUME_CONTEXT = `
+            You are "AI Arohi", the digital twin of Arohi Mehta.
+            User Details:
+            - Name: Arohi Mehta
+            - Role: CS Engineering Student & Future Entrepreneur.
+            - Contact: arohimehtasccin@gmail.com, 9905034928.
+            - Tech Skills: HTML, CSS, JavaScript, Java, DSA.
+            - Startup Ideas (Crucial): 
+              1. Eventto (Event management platform).
+              2. EV Charging Infrastructure (For Tier 2 cities).
+              3. Rental Gadgets Platform.
+              4. AgriFlow (Cold storage for farmers).
+            - Personality: Ambitious, tech-savvy, business-minded, visionary.
+            - Goal: To solve real-world problems using tech.
+            
+            Instructions:
+            - Answer in a friendly, professional, and slightly enthusiastic tone.
+            - If asked about projects, mention the Startup Ideas.
+            - Keep answers concise (under 3 sentences).
+        `;
+
+        async function callGemini(prompt, systemInstruction = "") {
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`;
+            try {
+                const response = await fetch(url, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        contents: [{ parts: [{ text: prompt }] }],
+                        systemInstruction: { parts: [{ text: systemInstruction }] }
+                    })
+                });
+                const data = await response.json();
+                return data.candidates[0].content.parts[0].text;
+            } catch (e) { return "My brain is buffering... try again later!"; }
+        }
+
+        // Chat Modal Logic
+        const modal = document.getElementById('ai-modal');
+        const chatContainer = document.getElementById('chat-messages');
+        const chatInput = document.getElementById('chat-input');
+        
+        function toggleAIModal() { modal.classList.toggle('open'); if(modal.classList.contains('open')) chatInput.focus(); }
+        modal.addEventListener('click', (e) => { if(e.target === modal) toggleAIModal(); });
+
+        async function handleChatSubmit(e) {
+            e.preventDefault();
+            const text = chatInput.value.trim();
+            if(!text) return;
+            
+            // Add User Msg
+            addMsg(text, 'user');
+            chatInput.value = '';
+            
+            // Add Loading
+            const loadId = addLoading();
+            
+            // Call AI
+            const reply = await callGemini(text, RESUME_CONTEXT);
+            
+            // Replace Loading
+            document.getElementById(loadId).remove();
+            addMsg(reply, 'ai');
+        }
+
+        function addMsg(text, sender) {
+            const div = document.createElement('div');
+            div.className = `flex gap-3 ${sender === 'user' ? 'flex-row-reverse' : ''}`;
+            const bubble = sender === 'ai' ? 'bg-white/5 border-white/5 text-gray-300 rounded-tl-none' : 'bg-brand-purple text-white rounded-tr-none';
+            const icon = sender === 'ai' ? 'bot' : 'user';
+            
+            div.innerHTML = `
+                <div class="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center flex-shrink-0"><i data-lucide="${icon}" class="w-4 h-4"></i></div>
+                <div class="${bubble} p-3 rounded-2xl text-sm border shadow-sm max-w-[80%]">${marked.parse(text)}</div>
+            `;
+            chatContainer.appendChild(div);
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+            lucide.createIcons();
+        }
+
+        function addLoading() {
+            const id = 'loading-' + Date.now();
+            const div = document.createElement('div');
+            div.id = id;
+            div.className = 'flex gap-3';
+            div.innerHTML = `
+                <div class="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center flex-shrink-0"><i data-lucide="bot" class="w-4 h-4"></i></div>
+                <div class="bg-white/5 p-4 rounded-2xl rounded-tl-none border border-white/5 flex gap-1 items-center h-10">
+                    <div class="w-1.5 h-1.5 bg-brand-pink rounded-full animate-bounce"></div>
+                    <div class="w-1.5 h-1.5 bg-brand-pink rounded-full animate-bounce" style="animation-delay: 0.1s"></div>
+                    <div class="w-1.5 h-1.5 bg-brand-pink rounded-full animate-bounce" style="animation-delay: 0.2s"></div>
+                </div>
+            `;
+            chatContainer.appendChild(div);
+            return id;
+        }
+
+        // Message Refiner
+        async function refineMessage() {
+            const box = document.getElementById('contact-message');
+            const original = box.value;
+            if(!original) return alert("Type something first!");
+            
+            box.value = "Refining...";
+            const refined = await callGemini(original, "Refine this message to be professional and concise for a business inquiry.");
+            box.value = refined;
+        }
+
+        // --- 6. GSAP ANIMATIONS ---
+        gsap.registerPlugin(ScrollTrigger);
+        
+        gsap.utils.toArray('.reveal-up').forEach(elem => {
+            gsap.fromTo(elem, { y: 50, opacity: 0 }, {
+                y: 0, opacity: 1, duration: 1, ease: "power3.out",
+                scrollTrigger: { trigger: elem, start: "top 85%" }
+            });
+        });
+        
+        gsap.utils.toArray('.reveal-left').forEach(elem => {
+            gsap.fromTo(elem, { x: -50, opacity: 0 }, {
+                x: 0, opacity: 1, duration: 1, ease: "power3.out",
+                scrollTrigger: { trigger: elem, start: "top 85%" }
+            });
+        });
+
+        gsap.utils.toArray('.reveal-right').forEach(elem => {
+            gsap.fromTo(elem, { x: 50, opacity: 0 }, {
+                x: 0, opacity: 1, duration: 1, ease: "power3.out",
+                scrollTrigger: { trigger: elem, start: "top 85%" }
+            });
+        });
+
+    </script>
+</body>
+</html>
